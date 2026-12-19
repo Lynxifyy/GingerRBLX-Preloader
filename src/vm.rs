@@ -867,6 +867,26 @@ mod tests {
     }
 
     #[test]
+    fn runs_modern_luau_syntax() {
+        let mut v = vm();
+        v.run_script(
+            "modern",
+            r#"
+            local t: {number} = {1, 2, 3, 4}
+            local sum = 0
+            for _, n in t do
+                if n == 2 then continue end
+                sum += n
+            end
+            local label = `sum={sum}`
+            ginger.perf.set(label, sum)
+        "#,
+        )
+        .unwrap();
+        assert_eq!(v.shared.borrow().knobs.get("sum=8").copied(), Some(8.0));
+    }
+
+    #[test]
     fn task_wait_resumes_after_time() {
         let mut v = vm();
         v.run_script(
