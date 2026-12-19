@@ -1,0 +1,9 @@
+{
+  "id": "camera_fov",
+  "name": "Wide FOV",
+  "description": "Widens the camera field of view for awareness on small screens.",
+  "author": "GingerClient",
+  "category": "Visual",
+  "version": "1.0.0",
+  "default_enabled": false
+}

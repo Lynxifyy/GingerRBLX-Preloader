@@ -1,0 +1,9 @@
+{
+  "id": "anti_afk",
+  "name": "Anti AFK",
+  "description": "Keeps your session alive during long grinds with a low-frequency input nudge.",
+  "author": "GingerClient",
+  "category": "Utility",
+  "version": "1.0.0",
+  "default_enabled": false
+}

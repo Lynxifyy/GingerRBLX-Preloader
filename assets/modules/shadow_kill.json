@@ -1,0 +1,9 @@
+{
+  "id": "shadow_kill",
+  "name": "Shadow Killer",
+  "description": "Disables shadow maps, the single most expensive lighting pass on low-end GPUs.",
+  "author": "GingerClient",
+  "category": "Performance",
+  "version": "1.0.0",
+  "default_enabled": true
+}

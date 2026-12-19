@@ -1,0 +1,9 @@
+{
+  "id": "render_distance",
+  "name": "Render Distance",
+  "description": "Pulls in streaming radius so far geometry stops costing frames you never see.",
+  "author": "GingerClient",
+  "category": "World",
+  "version": "1.0.0",
+  "default_enabled": true
+}

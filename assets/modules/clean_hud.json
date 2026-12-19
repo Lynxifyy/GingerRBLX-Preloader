@@ -1,0 +1,9 @@
+{
+  "id": "clean_hud",
+  "name": "Clean HUD",
+  "description": "Hides non-essential CoreGui elements for an unobstructed view and fewer draw calls.",
+  "author": "GingerClient",
+  "category": "Visual",
+  "version": "1.0.0",
+  "default_enabled": true
+}

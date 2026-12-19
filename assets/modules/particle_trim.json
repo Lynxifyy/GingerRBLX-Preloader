@@ -1,0 +1,9 @@
+{
+  "id": "particle_trim",
+  "name": "Particle Trim",
+  "description": "Caps particle emitter rates across the scene to cut overdraw without touching gameplay.",
+  "author": "GingerClient",
+  "category": "Performance",
+  "version": "1.0.0",
+  "default_enabled": true
+}

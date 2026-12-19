@@ -1,0 +1,25 @@
+[package]
+name = "ginger_preloader"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "GingerClient preloader: Luau VM host, cooperative scheduler, module registry, and performance governor."
+license = "MIT"
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+mlua = { version = "0.10", features = ["luau"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+overflow-checks = false
+strip = true
+
+[profile.dev]
+opt-level = 1

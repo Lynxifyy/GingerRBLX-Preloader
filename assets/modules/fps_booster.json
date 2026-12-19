@@ -1,0 +1,9 @@
+{
+  "id": "fps_booster",
+  "name": "FPS Booster",
+  "description": "Adaptive resolution plus shadow trimming to hold a high frame rate on weak GPUs.",
+  "author": "GingerClient",
+  "category": "Performance",
+  "version": "1.0.0",
+  "default_enabled": true
+}
