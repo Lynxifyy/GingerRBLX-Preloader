@@ -176,7 +176,7 @@ arithmetic, cache eviction, and governor math.
 ## Tests
 
 ```bash
-cargo test          # 36 unit tests + 2 integration tests
+cargo test          # 38 unit tests + 2 integration tests
 ```
 
 Covered: manifest validation, queue backpressure, scheduler ordering and FIFO

@@ -1056,4 +1056,45 @@ mod tests {
         assert!(v.compiled.len() <= BYTECODE_CACHE_MAX);
         assert!(v.compiled_order.len() <= BYTECODE_CACHE_MAX);
     }
+
+    #[test]
+    fn modules_get_the_standard_library() {
+        let mut v = vm();
+        v.run_script(
+            "stdlib",
+            r#"
+            assert(type(math.max) == "function")
+            assert(type(string.format) == "function")
+            assert(type(table.concat) == "function")
+            assert(type(coroutine.create) == "function")
+            assert(type(utf8.len) == "function")
+            local t = {3, 1, 2}
+            table.sort(t)
+            assert(t[1] == 1 and t[3] == 3)
+            assert(string.format("%d-%s", 7, "x") == "7-x")
+        "#,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn luau_language_features_run() {
+        let mut v = vm();
+        v.run_script(
+            "luau",
+            r#"
+            local sum = 0
+            for i = 1, 10 do
+                if i % 2 == 0 then continue end
+                sum += i
+            end
+            assert(sum == 25)
+            local s = `value {sum}`
+            assert(s == "value 25")
+            local f: (number) -> number = function(x) return x * 2 end
+            assert(f(4) == 8)
+        "#,
+        )
+        .unwrap();
+    }
 }
