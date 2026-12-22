@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
-use mlua::{Function, Lua, RegistryKey, Table, Value, VmState};
+use mlua::{Function, Lua, RegistryKey, Table, Value, Variadic, VmState};
 
 use crate::config::Settings;
 use crate::host::HostOps;
@@ -102,6 +102,19 @@ function task.wait(n)
 end
 function task.cancel() end
 "#;
+
+fn value_text(value: &Value) -> String {
+    match value {
+        Value::Nil => "nil".into(),
+        Value::Boolean(v) => v.to_string(),
+        Value::Integer(v) => v.to_string(),
+        Value::Number(v) => v.to_string(),
+        Value::String(v) => v.to_str().map(|s| s.to_string()).unwrap_or_default(),
+        Value::Table(_) => "table".into(),
+        Value::Function(_) => "function".into(),
+        _ => "value".into(),
+    }
+}
 
 impl Vm {
     pub fn new(queue: Queue, host: HostOps) -> mlua::Result<Self> {
@@ -334,6 +347,30 @@ impl Vm {
 
         // `task` sugar in Luau.
         self.lua.load(PRELUDE).set_name("=prelude").exec()?;
+        let task: Table = globals.get("task")?;
+        for (name, source) in [("wait", "wait"), ("spawn", "spawn"), ("delay", "delay")] {
+            if let Ok(f) = task.get::<Function>(source) {
+                globals.set(name, f)?;
+            }
+        }
+        let log = self.shared.clone();
+        globals.set(
+            "print",
+            self.lua.create_function(move |_, args: Variadic<Value>| {
+                let line = args.iter().map(value_text).collect::<Vec<_>>().join("\t");
+                log.borrow_mut().log.push(Level::Info, &line);
+                Ok(())
+            })?,
+        )?;
+        let warn = self.shared.clone();
+        globals.set(
+            "warn",
+            self.lua.create_function(move |_, args: Variadic<Value>| {
+                let line = args.iter().map(value_text).collect::<Vec<_>>().join("\t");
+                warn.borrow_mut().log.push(Level::Warn, &line);
+                Ok(())
+            })?,
+        )?;
         Ok(())
     }
 
