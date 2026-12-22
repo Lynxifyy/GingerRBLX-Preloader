@@ -49,7 +49,7 @@ impl Default for Settings {
 
 impl Settings {
     pub fn clamp(&mut self) {
-        self.target_fps = self.target_fps.clamp(30, 240);
+        self.target_fps = self.target_fps.min(360);
         self.render_scale = self.render_scale.clamp(0.35, 1.0);
         self.min_scale = self.min_scale.clamp(0.35, 1.0);
         self.max_scale = self.max_scale.clamp(self.min_scale, 1.0);
@@ -130,7 +130,7 @@ mod tests {
             ..Default::default()
         };
         s.clamp();
-        assert_eq!(s.target_fps, 240);
+        assert_eq!(s.target_fps, 360);
         assert_eq!(s.render_scale, 1.0);
         assert!(s.min_scale <= s.max_scale);
         assert_eq!(s.quality_tier, 3);

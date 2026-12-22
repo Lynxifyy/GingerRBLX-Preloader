@@ -561,7 +561,7 @@ impl Vm {
     }
 
     pub fn set_target_fps(&mut self, fps: u32) {
-        self.settings.target_fps = fps.clamp(30, 240);
+        self.settings.target_fps = if fps == 0 { 0 } else { fps.clamp(30, 360) };
         self.shared
             .borrow_mut()
             .gov
@@ -591,7 +591,11 @@ impl Vm {
             "sharpen" => self.settings.sharpen = value != 0.0,
             "fxaa" => self.settings.fxaa = value != 0.0,
             "adaptive_scale" => self.settings.adaptive_scale = value != 0.0,
-            "unlock_fps" => self.settings.unlock_fps = value != 0.0,
+            "unlock_fps" => {
+                self.settings.unlock_fps = value != 0.0;
+                if self.settings.unlock_fps { self.set_target_fps(0) }
+                else if self.settings.target_fps == 0 { self.set_target_fps(60) }
+            }
             _ => {}
         }
     }

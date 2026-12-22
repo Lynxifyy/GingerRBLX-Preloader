@@ -82,7 +82,9 @@ impl Governor {
     }
 
     pub fn set_target_fps(&mut self, fps: u32) {
-        self.cfg.target_fps = fps.clamp(30, 240);
+        // 0 is a real "uncapped" request; the governor still budgets against 240 Hz
+        // so a fast device raises resolution instead of chasing an impossible deadline.
+        self.cfg.target_fps = if fps == 0 { 0 } else { fps.clamp(30, 360) };
         self.last.fps_cap = self.cfg.target_fps;
     }
 
@@ -162,7 +164,7 @@ impl Governor {
 
     /// Recompute the outputs. Call once per tick, not once per frame.
     pub fn step(&mut self) -> GovernorOutput {
-        let target_ms = 1000.0 / self.cfg.target_fps as f32;
+        let target_ms = 1000.0 / if self.cfg.target_fps == 0 { 240.0 } else { self.cfg.target_fps as f32 };
         let p95 = self.p95();
         self.p95_cached = p95;
 
@@ -251,6 +253,15 @@ mod tests {
             window: 30,
             ..Default::default()
         }
+    }
+
+
+    #[test]
+    fn zero_means_uncapped_not_thirty() {
+        let mut g = Governor::new(cfg());
+        g.set_target_fps(0);
+        assert_eq!(g.target_fps(), 0);
+        assert_eq!(g.output().fps_cap, 0);
     }
 
     #[test]
