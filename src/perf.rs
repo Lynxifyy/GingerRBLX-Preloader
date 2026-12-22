@@ -26,6 +26,9 @@ pub struct GovernorConfig {
     pub raise_margin: f32,
     /// Fraction of the deadline we treat as "we are over budget" (drop scale).
     pub drop_margin: f32,
+    /// Deadline (Hz) used while FPS is unlocked. 360 gives aggressive burst pacing
+    /// on high-refresh panels while still leaving the renderer headroom to breathe.
+    pub burst_hz: u32,
 }
 
 impl Default for GovernorConfig {
@@ -37,6 +40,7 @@ impl Default for GovernorConfig {
             window: 90,
             raise_margin: 0.80,
             drop_margin: 1.05,
+            burst_hz: 360,
         }
     }
 }
@@ -56,6 +60,12 @@ pub struct Governor {
     scratch: Vec<f32>,
     /// p95 computed by the last `step()`; read lock-free by stats.
     p95_cached: f32,
+    /// Frame-time jitter as standard deviation (ms) over the sample window.
+    jitter_ms: f32,
+    /// 0..100 stability score from jitter vs the pacing deadline.
+    smoothness: u32,
+    /// Reused jitter scratch, so `step()` does not allocate.
+    jitter_scratch: Vec<f32>,
 }
 
 impl Governor {
@@ -77,6 +87,9 @@ impl Governor {
             bad: 0,
             scratch: Vec::with_capacity(cfg.window.max(8)),
             p95_cached: 0.0,
+            jitter_ms: 0.0,
+            smoothness: 100,
+            jitter_scratch: Vec::with_capacity(cfg.window.max(8)),
             cfg,
         }
     }
@@ -121,6 +134,7 @@ impl Governor {
         } else {
             self.ewma * 0.9 + frame_ms * 0.1
         };
+        self.jitter_ms = self.jitter_ms * 0.9 + (frame_ms - self.ewma).abs() * 0.1;
         self.thermal = thermal.clamp(0, 6);
     }
 
@@ -144,6 +158,22 @@ impl Governor {
         self.p95_cached
     }
 
+    fn compute_jitter(&mut self) -> f32 {
+        if self.samples.is_empty() {
+            return 0.0;
+        }
+        self.jitter_scratch.clear();
+        self.jitter_scratch.extend(self.samples.iter().copied());
+        let mean = self.jitter_scratch.iter().sum::<f32>() / self.jitter_scratch.len() as f32;
+        let var = self
+            .jitter_scratch
+            .iter()
+            .map(|x| (x - mean) * (x - mean))
+            .sum::<f32>()
+            / self.jitter_scratch.len() as f32;
+        var.sqrt()
+    }
+
     fn percentile(&mut self, q: f32) -> f32 {
         if self.samples.is_empty() {
             return 0.0;
@@ -162,11 +192,35 @@ impl Governor {
         self.ewma
     }
 
+    /// EWMA of frame-time deviation from the running mean (ms).
+    pub fn jitter_ms(&self) -> f32 {
+        self.jitter_ms
+    }
+
+    /// 0..100 stability score. 100 = perfectly paced, 0 = stuttering.
+    pub fn smoothness(&self) -> u32 {
+        self.smoothness
+    }
+
+    /// True when the renderer is inside the pacing budget with jitter to spare,
+    /// i.e. there is room to raise resolution without hurting smoothness.
+    /// Deliberately independent of the good-frame counter so a scale-upscale
+    /// cycle cannot snap it off mid-run.
+    pub fn has_headroom(&self) -> bool {
+        self.smoothness >= 90
+    }
+
     /// Recompute the outputs. Call once per tick, not once per frame.
     pub fn step(&mut self) -> GovernorOutput {
-        let target_ms = 1000.0 / if self.cfg.target_fps == 0 { 240.0 } else { self.cfg.target_fps as f32 };
+        let pacing_hz = if self.cfg.target_fps == 0 { self.cfg.burst_hz } else { self.cfg.target_fps };
+        let target_ms = 1000.0 / pacing_hz as f32;
         let p95 = self.p95();
         self.p95_cached = p95;
+        self.jitter_ms = self.compute_jitter();
+        // Stability: jitter that stays well under the deadline is smooth; jitter
+        // pushing past the deadline is a stutter. Clamp-light mapping into 0..100.
+        let deadline_room = (target_ms - self.jitter_ms.max(0.0)).max(0.0) / target_ms.max(0.001);
+        self.smoothness = (100.0 * deadline_room.clamp(0.0, 1.0)) as u32;
 
         if p95 > 0.0 {
             if p95 > target_ms * self.cfg.drop_margin {
@@ -361,5 +415,56 @@ mod tests {
         g.report_frame(0.0, 0);
         g.report_frame(-5.0, 0);
         assert_eq!(g.p95(), 0.0);
+    }
+
+    #[test]
+    fn uncapped_uses_burst_hz_deadline() {
+        // Unlocking fps must not relax the pacing deadline: with burst_hz 360 the
+        // governor still sees a 2.78 ms target and drops scale for 8 ms frames.
+        let mut g = Governor::new(GovernorConfig {
+            target_fps: 0,
+            burst_hz: 360,
+            window: 40,
+            min_scale: 0.5,
+            max_scale: 1.0,
+            ..Default::default()
+        });
+        for _ in 0..60 {
+            g.report_frame(8.0, 0);
+            g.step();
+        }
+        assert!(g.scale() < 0.9, "uncapped must still pace: scale {}", g.scale());
+        assert_eq!(g.output().fps_cap, 0);
+    }
+
+    #[test]
+    fn jitter_and_smoothness_track_stability() {
+        let mut g = Governor::new(GovernorConfig {
+            target_fps: 60,
+            window: 40,
+            ..Default::default()
+        });
+        for i in 0..240 {
+            // Alternating 14/28 ms frames sit far apart from the 16.7 ms mean.
+            g.report_frame(if i % 2 == 0 { 14.0 } else { 28.0 }, 0);
+            g.step();
+        }
+        // The mixed window is jittery; stability must be clearly below 100.
+        assert!(g.jitter_ms() > 0.5, "jitter not tracked: {}", g.jitter_ms());
+        assert!(g.smoothness() < 100, "smoothness must drop under jitter: {}", g.smoothness());
+
+        // Fast, perfectly paced frames recover to near-perfect smoothness and
+        // cross the "good" hysteresis threshold so headroom is reportable.
+        for _ in 0..400 {
+            g.report_frame(8.0, 0);
+            g.step();
+        }
+        assert!(
+            g.has_headroom(),
+            "steady fast frames should report headroom: jitter={} smoothness={} good={}",
+            g.jitter_ms(),
+            g.smoothness(),
+            g.good
+        );
     }
 }

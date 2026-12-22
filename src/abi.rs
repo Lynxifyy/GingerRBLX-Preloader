@@ -46,6 +46,8 @@ pub struct ginger_stats {
     pub modules_enabled: u32,
     pub errors: u64,
     pub budget_ms: f64,
+    pub jitter_ms: f64,
+    pub smoothness: u32,
 }
 
 pub struct ginger_queue {
@@ -281,6 +283,8 @@ pub extern "C" fn ginger_get_stats(p: *const ginger_ctx) -> ginger_stats {
             modules_enabled: s.modules_enabled,
             errors: s.errors,
             budget_ms: s.budget_ms,
+            jitter_ms: s.jitter_ms,
+            smoothness: s.smoothness,
         },
         Err(_) => ginger_stats::default(),
     }

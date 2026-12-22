@@ -59,6 +59,8 @@ pub struct StatsData {
     pub errors: u64,
     pub compiles: u64,
     pub budget_ms: f64,
+    pub jitter_ms: f64,
+    pub smoothness: u32,
 }
 
 pub struct Vm {
@@ -325,6 +327,8 @@ impl Vm {
                 t.set("errors", sh.errors)?;
                 t.set("compiles", sh.compiles)?;
                 t.set("budget_ms", sh.budget_ms)?;
+                t.set("jitter_ms", sh.gov.jitter_ms() as f64)?;
+                t.set("smoothness", sh.gov.smoothness())?;
                 Ok(t)
             })?;
             ginger.set("stats", stats)?;
@@ -864,6 +868,8 @@ impl Vm {
             errors: sh.errors,
             compiles: self.compiles,
             budget_ms: self.settings.budget_ms,
+            jitter_ms: sh.gov.jitter_ms() as f64,
+            smoothness: sh.gov.smoothness(),
         }
     }
 
