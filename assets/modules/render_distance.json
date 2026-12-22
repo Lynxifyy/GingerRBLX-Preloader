@@ -1,9 +1,9 @@
 {
   "id": "render_distance",
-  "name": "Render Distance",
-  "description": "Pulls in streaming radius so far geometry stops costing frames you never see.",
+  "name": "Short render distance",
+  "description": "Pins a 0.8 render scale and an 11 ms frame budget for phones that cannot hold 60 fps at native resolution.",
   "author": "GingerClient",
-  "category": "World",
-  "version": "1.0.0",
-  "default_enabled": true
+  "category": "Performance",
+  "version": "2.0.0",
+  "default_enabled": false
 }

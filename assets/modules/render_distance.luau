@@ -1,9 +1,4 @@
--- Render Distance: cut what you cannot see before it costs a draw call.
-local RADIUS = 512
-if game and workspace then
-    pcall(function()
-        workspace.StreamingEnabled = true
-        workspace.StreamingTargetRadius = RADIUS
-    end)
-end
-ginger.log(1, "streaming radius -> " .. RADIUS)
+ginger.perf.set("adaptive_scale", 0)
+ginger.perf.set("render_scale", 0.8)
+ginger.perf.set("budget_ms", 11)
+ginger.log(1, "render scale pinned to 0.8 at an 11 ms budget")

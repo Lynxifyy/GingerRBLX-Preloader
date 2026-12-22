@@ -1,0 +1,9 @@
+{
+  "id": "thermal_guard",
+  "name": "Thermal guard",
+  "description": "Keeps the governor's thermal hysteresis enabled so the phone backs off before it throttles hard.",
+  "author": "GingerClient",
+  "category": "Utility",
+  "version": "2.0.0",
+  "default_enabled": true
+}

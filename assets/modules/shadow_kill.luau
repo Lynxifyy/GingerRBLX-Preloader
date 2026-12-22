@@ -1,9 +1,4 @@
--- Shadow Killer: shadows are the first luxury to go.
-if game then
-    pcall(function()
-        local Lighting = game:GetService("Lighting")
-        Lighting.GlobalShadows = false
-        Lighting.ShadowSoftness = 0
-    end)
-end
-ginger.log(1, "shadow pass disabled")
+ginger.perf.set("quality_tier", 1)
+ginger.perf.set("quality_lock", 1)
+ginger.perf.set("shaders", 0)
+ginger.log(1, "quality tier 1, shader passes off")

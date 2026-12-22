@@ -1,0 +1,9 @@
+{
+  "id": "quality_ramp",
+  "name": "Quality ramp",
+  "description": "Raises the governor's quality tier while there is real headroom and drops it again when frames miss the budget.",
+  "author": "GingerClient",
+  "category": "Performance",
+  "version": "2.0.0",
+  "default_enabled": false
+}

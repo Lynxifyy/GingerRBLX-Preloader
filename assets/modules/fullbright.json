@@ -1,9 +1,0 @@
-{
-  "id": "fullbright",
-  "name": "Fullbright",
-  "description": "Lifts ambient light so dark maps stay readable without extra lights or shadows.",
-  "author": "GingerClient",
-  "category": "Visual",
-  "version": "1.0.0",
-  "default_enabled": false
-}

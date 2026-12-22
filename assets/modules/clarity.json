@@ -1,0 +1,9 @@
+{
+  "id": "clarity",
+  "name": "Clarity grade",
+  "description": "Real GPU post-process: unsharp mask plus a saturation lift on every composited frame.",
+  "author": "GingerClient",
+  "category": "Visual",
+  "version": "2.0.0",
+  "default_enabled": false
+}

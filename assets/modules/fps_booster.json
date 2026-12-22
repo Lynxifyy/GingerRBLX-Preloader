@@ -1,9 +1,9 @@
 {
   "id": "fps_booster",
-  "name": "FPS Booster",
-  "description": "Adaptive resolution plus shadow trimming to hold a high frame rate on weak GPUs.",
+  "name": "Adaptive FPS booster",
+  "description": "Watches the real frame time each tick and lowers the render scale only when frames miss the budget, then restores it when headroom returns.",
   "author": "GingerClient",
   "category": "Performance",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "default_enabled": true
 }

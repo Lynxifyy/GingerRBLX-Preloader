@@ -1,9 +1,9 @@
 {
   "id": "particle_trim",
-  "name": "Particle Trim",
-  "description": "Caps particle emitter rates across the scene to cut overdraw without touching gameplay.",
+  "name": "Effects trim",
+  "description": "Turns off bloom and SSAO in the compositor and tightens the frame budget to 9 ms.",
   "author": "GingerClient",
-  "category": "Performance",
-  "version": "1.0.0",
-  "default_enabled": true
+  "category": "Visual",
+  "version": "2.0.0",
+  "default_enabled": false
 }

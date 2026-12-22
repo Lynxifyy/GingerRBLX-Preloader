@@ -1,0 +1,9 @@
+{
+  "id": "smooth_pacing",
+  "name": "Uncapped pacing",
+  "description": "Unlocks the pacing ceiling and sets a 6 ms budget so the governor chases low frame time instead of a fixed cap.",
+  "author": "GingerClient",
+  "category": "Performance",
+  "version": "2.0.0",
+  "default_enabled": false
+}

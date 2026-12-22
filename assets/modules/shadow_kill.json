@@ -1,9 +1,9 @@
 {
   "id": "shadow_kill",
-  "name": "Shadow Killer",
-  "description": "Disables shadow maps, the single most expensive lighting pass on low-end GPUs.",
+  "name": "Shadows off",
+  "description": "Locks the governor to its lowest quality tier and disables the post-process chain's shadow-costing passes.",
   "author": "GingerClient",
-  "category": "Performance",
-  "version": "1.0.0",
-  "default_enabled": true
+  "category": "Visual",
+  "version": "2.0.0",
+  "default_enabled": false
 }
