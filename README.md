@@ -38,7 +38,11 @@ Ginger UI (Compose)
   preemption, not a cooperative "please yield" convention.
 - **A real controller.** The governor consumes measured frame times, drives the
   95th percentile toward the deadline implied by the target FPS, applies
-  hysteresis, and caps scale/tier under Android thermal status.
+  hysteresis, and caps scale/tier under Android thermal status. Unlocked FPS
+  paces against a 360 Hz burst deadline so the adapter stays aggressive on
+  high-refresh panels, and frame-time jitter feeds a 0-100 smoothness score
+  (`ginger.stats().smoothness`) plus a `has_headroom()` signal the UI can use
+  to display "we can push harder" headroom.
 - **A real module system.** Manifests are validated; each module gets its own
   environment; disabling a module removes exactly its tasks and callbacks.
 - **A real C ABI.** Stable `extern "C"` surface, `(ptr, len)` UTF-8 strings,
